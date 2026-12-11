@@ -29,7 +29,10 @@ jobs:
         java: [ 8, 17, 21, 23, 25 ]
         os: [ ubuntu-latest ]
     runs-on: ${{ matrix.os }}
-    if: (github.repository == 'apache/shenyu-client-java')
+    if: >-
+      github.repository == 'apache/shenyu-client-java' ||
+      (github.repository == 'noxlys/shenyu-client-java' &&
+        (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository))
     steps:
       - name: Support longpaths
         if: ${{ matrix.os == 'windows-latest'}}
@@ -52,6 +55,7 @@ jobs:
 #        if: steps.filter.outputs.changed == 'true'
         run: ./mvnw -B clean test
       - uses: codecov/codecov-action@v4
+        if: github.repository == 'apache/shenyu-client-java'
         with:
           token: 2760af6a-3405-4882-9e61-04c5176fecfa
 #        if: steps.filter.outputs.changed == 'true'
